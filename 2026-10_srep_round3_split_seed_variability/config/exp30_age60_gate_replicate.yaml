@@ -1,0 +1,26 @@
+experiment: exp30_age60_gate_replicate
+description: >
+  P1, NOISE FLOOR. An exact replicate of exp22's WCE and FA_FL runs at fold 0,
+  seed 42, partition P0. Nothing differs except the experiment name. Comparing the
+  two measures how far two runs with the SAME seed drift apart on this GPU
+  (cuDNN deterministic is on, but torch.use_deterministic_algorithms is off and
+  AMP is on, so bit-identity is not guaranteed and has never been measured).
+  That drift is the floor under every initialisation standard deviation.
+
+data:
+  cohort:
+    filter: "cdr_age"
+    min_age: 60
+    require_cdr: true
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL"]
+  splits: ["P0"]
+  folds:  [0]
+  init_seeds: [42]

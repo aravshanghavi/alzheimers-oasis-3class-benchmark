@@ -1,0 +1,19 @@
+experiment: exp21_full_repeated_partitions
+description: >
+  P2, FULL COHORT (347 participants). Same design as exp20 on the cohort the
+  reviewer's numbers come from (the seven objectives of manuscript Tables 3, 5, 6).
+  Option C only. 7 arms x 5 partitions x 5 folds = 175 runs at about 1,860 s each
+  (measured on the 2026-08 full-cohort runs), about 90 GPU-hours. WCE and FA_FL
+  are listed first so a partial run still yields the targeted pair.
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL", "FL_g3.0", "LDAM", "CB_b0.9999", "FL_g1.37", "FL_g2.0"]
+  splits: ["seed1001", "seed1002", "seed1003", "seed1004", "seed1005"]
+  folds:  [0, 1, 2, 3, 4]
+  init_seeds: [42]

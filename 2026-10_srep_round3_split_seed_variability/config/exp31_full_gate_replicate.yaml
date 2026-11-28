@@ -1,0 +1,16 @@
+experiment: exp31_full_gate_replicate
+description: >
+  P1 (Option C only), full-cohort noise floor and gate. Replicate of exp23's WCE and
+  FA_FL runs at fold 0, seed 42, partition P0.
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL"]
+  splits: ["P0"]
+  folds:  [0]
+  init_seeds: [42]

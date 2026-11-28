@@ -1,0 +1,18 @@
+experiment: exp23_full_init_seeds
+description: >
+  P3, FULL COHORT. Fixed partition (P0), five initialisation seeds, all five folds.
+  Extends the published fold-0-only ablation (exp03, 2026-08 tree) to every fold
+  under one code fingerprint. Option C only. 7 arms x 5 folds x 5 seeds = 175 runs,
+  about 90 GPU-hours; WCE and FA_FL first (50 runs, about 26 GPU-hours).
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL", "FL_g3.0", "LDAM", "CB_b0.9999", "FL_g1.37", "FL_g2.0"]
+  splits: ["P0"]
+  folds:  [0, 1, 2, 3, 4]
+  init_seeds: [42, 88, 101, 256, 2024]

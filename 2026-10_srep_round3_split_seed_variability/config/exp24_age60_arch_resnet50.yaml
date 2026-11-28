@@ -1,0 +1,37 @@
+experiment: exp24_age60_arch_resnet50
+description: >
+  P6 (extra, Reviewer 1 round 3, first point: "one network architecture"). The
+  same protocol on the primary cohort with a ResNet-50 backbone (ImageNet-1k V1
+  weights) in place of EfficientNet-B0. The task head, two-stage schedule,
+  augmentation, optimiser settings, partition (P0) and seed (42) are unchanged.
+  Hyperparameters were not re-tuned for this backbone, which must be stated.
+
+  What it can show: whether the main findings (accuracy not separable from the
+  constant predictor, macro-F1 above it, no separation between objectives) hold
+  for a second, structurally different CNN. What it cannot show: anything about
+  architectures in general.
+
+  WCE and FA_FL first (10 runs). Wall time per run has NOT been measured for this
+  backbone on the RTX 3060 Laptop; the first run's manifest gives it.
+
+data:
+  cohort:
+    filter: "cdr_age"
+    min_age: 60
+    require_cdr: true
+
+model:
+  arch: "resnet50"
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL", "FL_g3.0", "LDAM", "CB_b0.9999", "FL_g1.37", "FL_g2.0",
+         "FL_g2.69", "CB_b0.999_ref"]
+  splits: ["P0"]
+  folds:  [0, 1, 2, 3, 4]
+  init_seeds: [42]

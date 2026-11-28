@@ -1,0 +1,40 @@
+experiment: exp22_age60_init_seeds
+description: >
+  P3, PRIMARY COHORT. FIXED PARTITION, FIVE INITIALISATION SEEDS, ALL FIVE FOLDS.
+  Answers Step 3 of the round-3 request and closes the manuscript's own stated
+  limitation ("initialization seeds were varied on one fold only").
+
+  The partition is P0 on every run (the published partition, read from file).
+  What the seed controls, measured by tools/p1_seed_control_probe.py and recorded
+  in every manifest under init_fingerprint: the classifier head's starting weights,
+  the training-data order, the augmentation draws, the dropout masks and the
+  DataLoader worker seeds. The EfficientNet-B0 backbone starts from the same
+  ImageNet weights for every seed; it is not re-initialised. The head is created
+  once and kept from Stage 1 into Stage 2.
+
+  Seed 42 IS re-run here (it already exists in exp10-exp15 under the 2026-09 code)
+  so that all five seeds come from one code fingerprint. The P1 gate compares this
+  experiment's seed-42 runs with the exp10 runs to show the code change did not
+  move training.
+
+  Option A/B: WCE and FA_FL, 2 x 5 folds x 5 seeds = 50 runs, about 14 GPU-hours.
+  Option C: all nine arms, 225 runs, about 65 GPU-hours.
+
+data:
+  cohort:
+    filter: "cdr_age"
+    min_age: 60
+    require_cdr: true
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL", "FL_g3.0", "LDAM", "CB_b0.9999", "FL_g1.37", "FL_g2.0",
+         "FL_g2.69", "CB_b0.999_ref"]
+  splits: ["P0"]
+  folds:  [0, 1, 2, 3, 4]
+  init_seeds: [42, 88, 101, 256, 2024]

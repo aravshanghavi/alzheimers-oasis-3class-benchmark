@@ -1,0 +1,45 @@
+experiment: exp20_age60_repeated_partitions
+description: >
+  P2, PRIMARY COHORT. REPEATED PARTICIPANT-LEVEL CROSS-VALIDATION.
+  Answers the round-3 request (Divya Rao's email of 9 Oct 2026, Step 2): regenerate the
+  whole five-fold participant partition with different split seeds, train every
+  objective on every fold of every partition, and report mean +/- SD across
+  repetitions.
+
+  Design. Five NEW partitions, labels seed1001..seed1005, written once by
+  tools/p0_make_partitions.py and hash-checked on every run. Every arm uses the
+  same five partitions, so arm-to-arm comparisons are paired. The init seed is
+  fixed at 42 so that only the partition changes. The published partition (P0) is
+  NOT one of the five: it was produced by a different procedure (unshuffled
+  StratifiedGroupKFold) and is reported separately as the "was the published
+  split typical" reference, read from the existing exp10-exp15 runs.
+
+  Arms are listed in priority order. Option A runs only WCE and FA_FL
+  (scripts pass --arms WCE,FA_FL). Option B runs all nine; with --resume the runs
+  already done under Option A are skipped.
+
+  Cost. 9 arms x 5 partitions x 5 folds = 225 runs at about 950-1210 s each on the
+  RTX 3060 Laptop (measured on exp10-exp15), about 65 GPU-hours. WCE and FA_FL
+  alone: 50 runs, about 14 GPU-hours.
+
+  Seeds 1001-1005 were declared in this file before any partition was generated.
+  They are not to be replaced after results are seen.
+
+data:
+  cohort:
+    filter: "cdr_age"
+    min_age: 60
+    require_cdr: true
+
+split:
+  strategy: "partition_file"
+  group_by: "participant"
+  n_splits: 5
+  val_n_splits: 5
+
+sweep:
+  arms: ["WCE", "FA_FL", "FL_g3.0", "LDAM", "CB_b0.9999", "FL_g1.37", "FL_g2.0",
+         "FL_g2.69", "CB_b0.999_ref"]
+  splits: ["seed1001", "seed1002", "seed1003", "seed1004", "seed1005"]
+  folds:  [0, 1, 2, 3, 4]
+  init_seeds: [42]
